@@ -93,7 +93,7 @@ export default function MainLayout() {
           <button onClick={() => setSidebarOpen(true)} className="btn-ghost !p-2" aria-label="Open sidebar">
             <Menu size={20} />
           </button>
-          <span className="text-sm font-semibold text-zinc-100">Aria</span>
+          <span className="text-sm font-semibold text-zinc-100">Gozo</span>
         </header>
         <div className="min-h-0 flex-1">
           <Outlet />

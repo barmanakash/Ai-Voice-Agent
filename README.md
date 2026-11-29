@@ -1,4 +1,4 @@
-# Aria — Local AI Voice Chatbot with Knowledge Base
+# Gozo — Local AI Voice Chatbot with Knowledge Base
 
 A fully local chatbot: Ollama for the LLM, RAG over your own documents, and voice in/out
 (faster-whisper for STT, Piper for TTS). No cloud AI services are required.

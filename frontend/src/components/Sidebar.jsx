@@ -152,7 +152,7 @@ export default function Sidebar({ onNavigate }) {
           <AudioLines size={18} />
         </div>
         <div>
-          <div className="text-sm font-semibold leading-tight text-zinc-50">Aria</div>
+          <div className="text-sm font-semibold leading-tight text-zinc-50">Gozo</div>
           <div className="text-[11px] leading-tight text-zinc-500">Local AI assistant</div>
         </div>
       </div>

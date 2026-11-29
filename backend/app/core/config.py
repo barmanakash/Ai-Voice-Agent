@@ -7,7 +7,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 BASE_DIR = Path(__file__).resolve().parents[2]
 
 DEFAULT_SYSTEM_PROMPT = (
-    "You are Aria, a helpful, friendly and concise AI assistant running locally on the user's computer. "
+    "You are Gozo, a helpful, friendly and concise AI assistant running locally on the user's computer. "
     "Answer clearly and accurately. Use Markdown for formatting and fenced code blocks for code. "
     "If you do not know something, say so instead of guessing."
 )
@@ -22,7 +22,7 @@ class Config(BaseSettings):
         extra="ignore",
     )
 
-    app_name: str = "Aria Local AI Voice Chatbot"
+    app_name: str = "Gozo Local AI Voice Chatbot"
     app_version: str = "0.1.0"
     environment: str = "development"
     log_level: str = "INFO"

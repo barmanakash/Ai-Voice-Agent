@@ -20,7 +20,7 @@ export default function WelcomeScreen({ onPick }) {
       </div>
       <h1 className="title-gradient text-2xl font-semibold sm:text-3xl">How can I help you today?</h1>
       <p className="mt-2 max-w-md text-sm text-zinc-400">
-        Aria runs fully on your computer. Chat by text or voice and ground answers in your own documents.
+        Gozo runs fully on your computer. Chat by text or voice and ground answers in your own documents.
       </p>
 
       {problem && (

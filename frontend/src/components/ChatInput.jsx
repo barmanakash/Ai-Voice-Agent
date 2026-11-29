@@ -95,7 +95,7 @@ export default function ChatInput({
           onKeyDown={onKeyDown}
           rows={1}
           placeholder={
-            voice.mode ? "Voice mode on — click the mic and speak, or type here…" : "Message Aria…"
+            voice.mode ? "Voice mode on — click the mic and speak, or type here…" : "Message Gozo…"
           }
           aria-label="Message"
           className="max-h-[200px] w-full resize-none bg-transparent px-2 py-2 text-[15px] text-zinc-100 placeholder:text-zinc-500 focus:outline-none"

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   AlertCircle,
   Check,
@@ -48,6 +49,8 @@ function StatusBadge({ doc }) {
 
 export default function KnowledgeBasePage() {
   const { setSidebarOpen } = useApp();
+  const navigate = useNavigate();
+  const pressedOnEmpty = useRef(false);
   const [docs, setDocs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -150,9 +153,28 @@ export default function KnowledgeBasePage() {
 
   const ready = docs.filter((d) => d.processing_status === "completed").length;
 
+  // Click on the empty area around the content -> close the Knowledge Base (back to chat).
+  // Only counts when the press AND the release both happen on empty space.
+  const isEmptyArea = (target) => target instanceof Element && target.hasAttribute("data-close-area");
+  const closePage = () => {
+    const uploading = uploads.some((u) => !u.error);
+    if (uploading && !window.confirm("An upload is still in progress. Leave this page anyway?")) return;
+    navigate("/");
+  };
+
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 md:pt-14">
+    <div
+      className="h-full overflow-y-auto"
+      data-close-area
+      onMouseDown={(e) => {
+        pressedOnEmpty.current = isEmptyArea(e.target);
+      }}
+      onClick={(e) => {
+        if (pressedOnEmpty.current && isEmptyArea(e.target)) closePage();
+        pressedOnEmpty.current = false;
+      }}
+    >
+      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 md:pt-14" data-close-area>
         <div className="mb-6 flex items-start justify-between gap-3">
           <div className="flex items-start gap-2">
             <button className="btn-ghost !p-2 md:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open sidebar">
@@ -161,7 +183,7 @@ export default function KnowledgeBasePage() {
             <div>
               <h1 className="title-gradient text-xl font-semibold">Knowledge Base</h1>
               <p className="mt-1 text-sm text-zinc-400">
-                Upload documents so Aria can answer questions using your own content.
+                Upload documents so Gozo can answer questions using your own content.
                 {docs.length > 0 && ` ${ready} of ${docs.length} ready.`}
               </p>
             </div>

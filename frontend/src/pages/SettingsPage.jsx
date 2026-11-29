@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { AlertCircle, Check, Loader2, Menu, RefreshCw, Save, Volume2 } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
 import { knowledgeBaseApi, modelsApi, settingsApi, voiceApi, getErrorMessage } from "../services/api.js";
@@ -59,6 +60,8 @@ const STATUS_TEXT = {
 
 export default function SettingsPage() {
   const { modelStatus, refreshModelStatus, prefs, updatePrefs, setSidebarOpen } = useApp();
+  const navigate = useNavigate();
+  const pressedOnEmpty = useRef(false);
 
   const [settings, setSettings] = useState(null);
   const [initial, setInitial] = useState(null);
@@ -145,9 +148,28 @@ export default function SettingsPage() {
   const installed = models.map((m) => m.name);
   const currentMissing = settings && settings.model && !installed.includes(settings.model);
 
+  // Click on the empty area around the content -> close Settings (back to chat).
+  // Only counts when the press AND the release both happen on empty space, so
+  // dragging to select text inside a field never closes the page.
+  const isEmptyArea = (target) => target instanceof Element && target.hasAttribute("data-close-area");
+  const closeSettings = () => {
+    if (dirty && !window.confirm("You have unsaved changes. Discard them and close Settings?")) return;
+    navigate("/");
+  };
+
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8 md:pt-14">
+    <div
+      className="h-full overflow-y-auto"
+      data-close-area
+      onMouseDown={(e) => {
+        pressedOnEmpty.current = isEmptyArea(e.target);
+      }}
+      onClick={(e) => {
+        if (pressedOnEmpty.current && isEmptyArea(e.target)) closeSettings();
+        pressedOnEmpty.current = false;
+      }}
+    >
+      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8 md:pt-14" data-close-area>
         <div className="mb-6 flex items-start gap-2">
           <button className="btn-ghost !p-2 md:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open sidebar">
             <Menu size={20} />
