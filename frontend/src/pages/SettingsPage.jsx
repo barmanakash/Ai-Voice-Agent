@@ -147,13 +147,13 @@ export default function SettingsPage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-8 md:pt-14">
         <div className="mb-6 flex items-start gap-2">
           <button className="btn-ghost !p-2 md:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open sidebar">
             <Menu size={20} />
           </button>
           <div>
-            <h1 className="text-xl font-semibold text-zinc-50">Settings</h1>
+            <h1 className="title-gradient text-xl font-semibold">Settings</h1>
             <p className="mt-1 text-sm text-zinc-400">Configure your local model, voice and knowledge base.</p>
           </div>
         </div>
@@ -177,12 +177,12 @@ export default function SettingsPage() {
               </button>
             </div>
             {modelStatus.state === "offline" && (
-              <pre className="overflow-x-auto rounded-lg bg-ink-900 p-3 font-mono text-xs text-zinc-300">
+              <pre className="overflow-x-auto rounded-lg border border-white/10 bg-black/40 p-3 font-mono text-xs text-zinc-300">
                 {"ollama serve"}
               </pre>
             )}
             {modelStatus.state === "model_missing" && (
-              <pre className="overflow-x-auto rounded-lg bg-ink-900 p-3 font-mono text-xs text-zinc-300">
+              <pre className="overflow-x-auto rounded-lg border border-white/10 bg-black/40 p-3 font-mono text-xs text-zinc-300">
                 {`ollama pull ${modelStatus.model}`}
               </pre>
             )}
@@ -319,7 +319,7 @@ export default function SettingsPage() {
                   description="Chunk size and overlap apply to documents uploaded after saving."
                 >
                   {kb && (
-                    <div className="rounded-lg bg-ink-900 p-3 text-xs">
+                    <div className="rounded-lg border border-white/10 bg-black/30 p-3 text-xs">
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-zinc-300">
                         <span>
                           Embedding model: <span className="font-mono">{kb.embedding_model}</span>
@@ -404,7 +404,7 @@ export default function SettingsPage() {
                 </Section>
 
                 {/* Save bar */}
-                <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t border-ink-700 bg-ink-950/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+                <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t border-white/10 bg-ink-950/60 px-4 py-3 backdrop-blur-xl sm:-mx-6 sm:px-6">
                   <div className="min-w-0 text-xs">
                     {saveMsg ? (
                       <span

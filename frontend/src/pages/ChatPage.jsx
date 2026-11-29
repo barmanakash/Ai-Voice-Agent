@@ -210,7 +210,7 @@ export default function ChatPage() {
   return (
     <div className="flex h-full flex-col">
       {/* Top bar (desktop) */}
-      <div className="hidden items-center justify-between border-b border-ink-700 px-5 py-2.5 md:flex">
+      <div className="hidden items-center justify-between border-b border-white/10 bg-ink-950/30 py-2.5 pl-5 pr-16 backdrop-blur-md md:flex">
         <h2 className="truncate text-sm font-medium text-zinc-300">{title || "New chat"}</h2>
         {hasMessages && conversationId && (
           <div className="flex items-center gap-2">

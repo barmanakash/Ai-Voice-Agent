@@ -4,6 +4,26 @@
 
 :root {
   color-scheme: dark;
+  /* Dark palette (default) */
+  --ink-950: 9 9 11;
+  --ink-900: 14 14 17;
+  --ink-850: 19 19 23;
+  --ink-800: 24 24 29;
+  --ink-700: 34 34 40;
+  --ink-600: 46 46 54;
+  --ink-500: 68 68 78;
+}
+
+/* Light palette */
+[data-theme="light"] {
+  color-scheme: light;
+  --ink-950: 244 244 249;
+  --ink-900: 255 255 255;
+  --ink-850: 255 255 255;
+  --ink-800: 241 241 246;
+  --ink-700: 228 228 236;
+  --ink-600: 208 208 220;
+  --ink-500: 160 160 176;
 }
 
 html,
@@ -75,22 +95,104 @@ body {
       disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primary {
-    @apply btn bg-accent text-white hover:bg-accent-hover;
+    @apply btn bg-gradient-to-r from-accent to-fuchsia-500 text-white shadow-lg shadow-accent/25 hover:brightness-110;
   }
   .btn-ghost {
-    @apply btn text-zinc-400 hover:bg-ink-700 hover:text-zinc-100;
+    @apply btn text-zinc-400 hover:bg-white/10 hover:text-zinc-100;
   }
   .btn-outline {
-    @apply btn border border-ink-600 text-zinc-300 hover:bg-ink-700;
+    @apply btn border border-white/15 bg-white/5 text-zinc-300 backdrop-blur-sm hover:border-accent/50 hover:bg-white/10;
   }
   .input {
-    @apply w-full rounded-lg border border-ink-600 bg-ink-850 px-3 py-2 text-sm text-zinc-100
-      placeholder:text-zinc-500 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/50;
+    @apply w-full rounded-lg border border-white/15 bg-ink-950/50 px-3 py-2 text-sm text-zinc-100 backdrop-blur-sm
+      placeholder:text-zinc-500 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/60
+      focus:shadow-[0_0_16px_rgba(124,108,240,0.3)];
   }
   .card {
-    @apply rounded-xl border border-white/10 bg-ink-850/70 backdrop-blur-md;
+    @apply rounded-xl border border-white/10 bg-ink-850/60 shadow-lg shadow-black/20 backdrop-blur-md;
+  }
+  .title-gradient {
+    @apply bg-gradient-to-r from-white via-violet-200 to-fuchsia-300 bg-clip-text text-transparent;
   }
 }
+
+/* ---------------------------- Light theme overrides ---------------------------- */
+[data-theme="light"] body { color: #27272a; }
+[data-theme="light"] * { scrollbar-color: #c4c4cf transparent; }
+[data-theme="light"] *::-webkit-scrollbar-thumb { background: #c4c4cf; }
+
+/* text greys (dark theme uses light text, light theme needs dark text) */
+[data-theme="light"] .text-zinc-50 { color: #09090b; }
+[data-theme="light"] .text-zinc-100 { color: #18181b; }
+[data-theme="light"] .text-zinc-200 { color: #27272a; }
+[data-theme="light"] .text-zinc-300 { color: #3f3f46; }
+[data-theme="light"] .text-zinc-400 { color: #52525b; }
+[data-theme="light"] .text-zinc-500 { color: #71717a; }
+[data-theme="light"] .text-zinc-600 { color: #8e8e99; }
+[data-theme="light"] .hover\:text-zinc-100:hover,
+[data-theme="light"] .hover\:text-zinc-200:hover { color: #09090b; }
+
+/* translucent white edges / fills become translucent dark ones */
+[data-theme="light"] .border-white\/10 { border-color: rgba(0, 0, 0, 0.1); }
+[data-theme="light"] .border-white\/15 { border-color: rgba(0, 0, 0, 0.13); }
+[data-theme="light"] .border-white\/20 { border-color: rgba(0, 0, 0, 0.16); }
+[data-theme="light"] .bg-white\/5 { background-color: rgba(0, 0, 0, 0.04); }
+[data-theme="light"] .hover\:bg-white\/10:hover { background-color: rgba(0, 0, 0, 0.06); }
+[data-theme="light"] .bg-black\/40,
+[data-theme="light"] .bg-black\/30 { background-color: rgba(0, 0, 0, 0.05); }
+
+/* stop-generating button */
+[data-theme="light"] .bg-zinc-100 { background-color: #18181b; }
+[data-theme="light"] .hover\:bg-white:hover { background-color: #000; }
+
+/* shared components */
+[data-theme="light"] .btn-ghost { color: #52525b; }
+[data-theme="light"] .btn-ghost:hover { background-color: rgba(0, 0, 0, 0.06); color: #09090b; }
+[data-theme="light"] .btn-outline {
+  color: #3f3f46;
+  border-color: rgba(0, 0, 0, 0.14);
+  background-color: rgba(255, 255, 255, 0.6);
+}
+[data-theme="light"] .btn-outline:hover { background-color: rgba(0, 0, 0, 0.05); }
+[data-theme="light"] .btn-primary { box-shadow: 0 6px 16px rgba(124, 108, 240, 0.3); }
+[data-theme="light"] .input {
+  border-color: rgba(0, 0, 0, 0.15);
+  background-color: rgba(255, 255, 255, 0.85);
+}
+[data-theme="light"] .card {
+  border-color: rgba(0, 0, 0, 0.09);
+  box-shadow: 0 6px 20px rgba(30, 30, 60, 0.08);
+}
+[data-theme="light"] .title-gradient {
+  background-image: linear-gradient(to right, #18181b, #6d28d9 60%, #c026d3);
+}
+
+/* status colours need to be darker on a light surface */
+[data-theme="light"] .text-red-300 { color: #b91c1c; }
+[data-theme="light"] .text-red-400 { color: #dc2626; }
+[data-theme="light"] .text-emerald-300 { color: #047857; }
+[data-theme="light"] .text-emerald-400 { color: #059669; }
+[data-theme="light"] .text-amber-200 { color: #92400e; }
+[data-theme="light"] .text-amber-200\/80 { color: rgba(146, 64, 14, 0.85); }
+[data-theme="light"] .text-amber-400 { color: #b45309; }
+
+/* animated rings in light mode: deeper violet so they read on white */
+[data-theme="light"] .bg-ring {
+  background:
+    conic-gradient(from 0deg, rgba(124, 58, 237, 0) 0deg, rgba(124, 58, 237, 0) 190deg, rgba(124, 58, 237, 0.9) 335deg, rgba(76, 29, 149, 0.95) 360deg),
+    conic-gradient(rgba(124, 58, 237, 0.2), rgba(124, 58, 237, 0.2));
+  filter: drop-shadow(0 0 6px rgba(124, 58, 237, 0.35));
+}
+
+/* markdown in light mode */
+[data-theme="light"] .markdown { color: #27272a; }
+[data-theme="light"] .markdown h1,
+[data-theme="light"] .markdown h2,
+[data-theme="light"] .markdown h3 { color: #09090b; }
+[data-theme="light"] .markdown blockquote { color: #52525b; }
+[data-theme="light"] .markdown :not(pre) > code { color: #18181b; }
+/* keep code blocks dark so the (dark) syntax colours stay readable */
+[data-theme="light"] .markdown pre { background: #0e0e11; color: #e4e4e7; }
 
 /* Markdown rendering inside assistant messages */
 .markdown {

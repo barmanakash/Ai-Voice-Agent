@@ -18,7 +18,7 @@ const RINGS = [
  *  1. A canvas of live particles flowing along a rainbow ribbon
  *  2. Rotating concentric purple rings
  */
-export default function AnimatedBackground() {
+export default function AnimatedBackground({ theme = "dark" }) {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -50,10 +50,13 @@ export default function AnimatedBackground() {
       a: 0.35 + Math.random() * 0.55,
     }));
 
+    const light = theme === "light";
+
     const draw = (ms) => {
       const time = ms / 1000;
       ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = "lighter";
+      // Dark: additive glow. Light: normal blending with deeper colours.
+      ctx.globalCompositeOperation = light ? "source-over" : "lighter";
 
       for (const p of parts) {
         // Flow along the ribbon, wrapping around
@@ -74,7 +77,9 @@ export default function AnimatedBackground() {
         const twinkle = 0.6 + 0.4 * Math.sin(time * 2 + p.ph * 3);
         const edgeFade = Math.sin(along * Math.PI);
 
-        ctx.fillStyle = `hsla(${hue}, 95%, 65%, ${p.a * twinkle * edgeFade})`;
+        ctx.fillStyle = light
+          ? `hsla(${hue}, 80%, 46%, ${p.a * twinkle * edgeFade * 0.85})`
+          : `hsla(${hue}, 95%, 65%, ${p.a * twinkle * edgeFade})`;
         ctx.beginPath();
         ctx.arc(x, y, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -111,7 +116,7 @@ export default function AnimatedBackground() {
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, []);
+  }, [theme]);
 
   return (
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-ink-950" aria-hidden="true">

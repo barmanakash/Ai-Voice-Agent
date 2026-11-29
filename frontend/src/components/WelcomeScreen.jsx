@@ -15,10 +15,10 @@ export default function WelcomeScreen({ onPick }) {
 
   return (
     <div className="mx-auto flex min-h-full max-w-3xl flex-col items-center justify-center px-4 py-10 text-center">
-      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent shadow-[0_0_32px_rgba(124,108,240,0.45)] ring-1 ring-accent/30">
         <Sparkles size={28} />
       </div>
-      <h1 className="text-2xl font-semibold text-zinc-50 sm:text-3xl">How can I help you today?</h1>
+      <h1 className="title-gradient text-2xl font-semibold sm:text-3xl">How can I help you today?</h1>
       <p className="mt-2 max-w-md text-sm text-zinc-400">
         Aria runs fully on your computer. Chat by text or voice and ground answers in your own documents.
       </p>
@@ -40,7 +40,7 @@ export default function WelcomeScreen({ onPick }) {
           <button
             key={title}
             onClick={() => onPick(text)}
-            className="card group p-4 text-left transition-colors hover:border-accent/50 hover:bg-ink-800"
+            className="card group p-4 text-left transition-all hover:-translate-y-0.5 hover:border-accent/60 hover:bg-white/10 hover:shadow-[0_0_24px_rgba(124,108,240,0.3)]"
           >
             <Icon size={18} className="mb-2 text-accent" />
             <div className="text-sm font-medium text-zinc-100">{title}</div>

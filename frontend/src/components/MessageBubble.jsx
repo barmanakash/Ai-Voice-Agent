@@ -49,7 +49,7 @@ export default function MessageBubble({ message, isLast, generating, onRegenerat
     return (
       <div className="flex justify-end animate-fadeUp">
         <div className="group max-w-[85%] sm:max-w-[75%]">
-          <div className="whitespace-pre-wrap rounded-2xl rounded-br-md bg-ink-700 px-4 py-2.5 text-[15px] leading-7 text-zinc-100">
+          <div className="whitespace-pre-wrap rounded-2xl rounded-br-md border border-white/10 bg-ink-700/70 px-4 py-2.5 text-[15px] leading-7 text-zinc-100 backdrop-blur-md">
             {message.content}
           </div>
           <div className="mt-1 flex justify-end opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">

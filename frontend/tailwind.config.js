@@ -5,13 +5,13 @@ export default {
     extend: {
       colors: {
         ink: {
-          950: "#09090b",
-          900: "#0e0e11",
-          850: "#131317",
-          800: "#18181d",
-          700: "#222228",
-          600: "#2e2e36",
-          500: "#44444e",
+          950: "rgb(var(--ink-950) / <alpha-value>)",
+          900: "rgb(var(--ink-900) / <alpha-value>)",
+          850: "rgb(var(--ink-850) / <alpha-value>)",
+          800: "rgb(var(--ink-800) / <alpha-value>)",
+          700: "rgb(var(--ink-700) / <alpha-value>)",
+          600: "rgb(var(--ink-600) / <alpha-value>)",
+          500: "rgb(var(--ink-500) / <alpha-value>)",
         },
         accent: {
           DEFAULT: "#7c6cf0",
@@ -36,22 +36,11 @@ export default {
           "0%": { boxShadow: "0 0 0 0 rgba(239,68,68,0.5)" },
           "100%": { boxShadow: "0 0 0 12px rgba(239,68,68,0)" },
         },
-        bgDrift: {
-          "0%": { transform: "scale(1.12) translate3d(-2%, -1%, 0) rotate(0deg)" },
-          "50%": { transform: "scale(1.22) translate3d(2%, 1.5%, 0) rotate(1.2deg)" },
-          "100%": { transform: "scale(1.12) translate3d(-2%, -1%, 0) rotate(0deg)" },
-        },
-        bgGlow: {
-          "0%, 100%": { opacity: "0.55", filter: "hue-rotate(0deg) saturate(1.1)" },
-          "50%": { opacity: "0.85", filter: "hue-rotate(25deg) saturate(1.35)" },
-        },
       },
       animation: {
         bounceDot: "bounceDot 1.2s infinite ease-in-out",
         fadeUp: "fadeUp 0.25s ease-out",
         pulseRing: "pulseRing 1.4s infinite",
-        bgDrift: "bgDrift 28s ease-in-out infinite",
-        bgGlow: "bgGlow 9s ease-in-out infinite",
       },
     },
   },

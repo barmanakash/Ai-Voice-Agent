@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import Sidebar from "../components/Sidebar.jsx";
 import AnimatedBackground from "../components/AnimatedBackground.jsx";
 import { useApp } from "../context/AppContext.jsx";
@@ -8,6 +8,26 @@ import { useApp } from "../context/AppContext.jsx";
 export default function MainLayout() {
   const { sidebarOpen, setSidebarOpen } = useApp();
   const location = useLocation();
+
+  // Theme: "dark" (default) or "light"
+  const [theme, setTheme] = useState(() => {
+    try {
+      return localStorage.getItem("aria-theme") === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem("aria-theme", theme);
+    } catch {
+      /* storage unavailable */
+    }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
 
   // Close the mobile drawer on navigation
   useEffect(() => setSidebarOpen(false), [location.pathname, setSidebarOpen]);
@@ -22,8 +42,18 @@ export default function MainLayout() {
 
   return (
     <div className="relative flex h-full overflow-hidden bg-ink-950">
-      {/* Animated background */}
-      <AnimatedBackground />
+      {/* Animated background (rings + floating dots) */}
+      <AnimatedBackground theme={theme} />
+
+      {/* Theme switch (top-right corner): dark <-> light */}
+      <button
+        onClick={toggleTheme}
+        className="btn-ghost fixed right-3 top-1.5 z-30 border border-white/10 bg-ink-950/40 !p-2 backdrop-blur-md"
+        title={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+        aria-label="Switch theme"
+      >
+        {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+      </button>
 
       {/* Desktop sidebar */}
       <aside className="relative z-10 hidden w-72 flex-none border-r border-white/10 md:block">

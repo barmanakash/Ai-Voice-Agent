@@ -152,14 +152,14 @@ export default function KnowledgeBasePage() {
 
   return (
     <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
+      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 md:pt-14">
         <div className="mb-6 flex items-start justify-between gap-3">
           <div className="flex items-start gap-2">
             <button className="btn-ghost !p-2 md:hidden" onClick={() => setSidebarOpen(true)} aria-label="Open sidebar">
               <Menu size={20} />
             </button>
             <div>
-              <h1 className="text-xl font-semibold text-zinc-50">Knowledge Base</h1>
+              <h1 className="title-gradient text-xl font-semibold">Knowledge Base</h1>
               <p className="mt-1 text-sm text-zinc-400">
                 Upload documents so Aria can answer questions using your own content.
                 {docs.length > 0 && ` ${ready} of ${docs.length} ready.`}
@@ -193,7 +193,7 @@ export default function KnowledgeBasePage() {
           tabIndex={0}
           onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && fileRef.current?.click()}
           className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-4 py-10 text-center transition-colors ${
-            dragging ? "border-accent bg-accent-soft" : "border-ink-600 bg-ink-850 hover:border-ink-500"
+            dragging ? "border-accent bg-accent-soft shadow-[0_0_28px_rgba(124,108,240,0.35)]" : "border-white/20 bg-ink-850/40 backdrop-blur-md hover:border-accent/60 hover:bg-accent-soft"
           }`}
         >
           <Upload size={26} className={dragging ? "text-accent" : "text-zinc-500"} />
@@ -261,7 +261,7 @@ export default function KnowledgeBasePage() {
           {loading ? (
             <div className="space-y-2">
               {[0, 1, 2].map((i) => (
-                <div key={i} className="h-16 animate-pulse rounded-xl bg-ink-850" />
+                <div key={i} className="h-16 animate-pulse rounded-xl bg-white/5" />
               ))}
             </div>
           ) : loadError ? (

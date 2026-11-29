@@ -148,7 +148,7 @@ export default function Sidebar({ onNavigate }) {
     <div className="flex h-full flex-col bg-ink-900/70 backdrop-blur-xl">
       {/* Logo */}
       <div className="flex items-center gap-2.5 px-4 pb-3 pt-4">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent text-white">
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-accent to-fuchsia-500 text-white shadow-[0_0_16px_rgba(168,85,247,0.5)]">
           <AudioLines size={18} />
         </div>
         <div>
