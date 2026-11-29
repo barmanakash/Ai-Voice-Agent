@@ -37,6 +37,7 @@ class DocumentService:
             "page_count": None,
             "char_count": 0,
             "text_preview": "",
+            "indexed": False,
             "error": None,
             "uploaded_at": utcnow(),
             "processed_at": None,

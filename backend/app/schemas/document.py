@@ -19,6 +19,7 @@ class DocumentOut(BaseModel):
     page_count: int | None = None
     char_count: int = 0
     text_preview: str = ""
+    indexed: bool = False  # True once embeddings are stored, i.e. the document is searchable
     error: str | None = None
     uploaded_at: datetime
     processed_at: datetime | None = None

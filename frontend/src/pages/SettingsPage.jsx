@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, Check, Loader2, Menu, RefreshCw, Save, Volume2 } from "lucide-react";
 import { useApp } from "../context/AppContext.jsx";
-import { modelsApi, settingsApi, voiceApi, getErrorMessage } from "../services/api.js";
+import { knowledgeBaseApi, modelsApi, settingsApi, voiceApi, getErrorMessage } from "../services/api.js";
 import { formatBytes } from "../utils/format.js";
 
 const WHISPER_MODELS = ["tiny", "base", "small", "medium", "large-v3"];
@@ -69,11 +69,17 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [saveMsg, setSaveMsg] = useState(null); // {type, text}
   const [testing, setTesting] = useState(false);
+  const [kb, setKb] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setLoadError("");
-    const [s, m, v] = await Promise.allSettled([settingsApi.get(), modelsApi.list(), voiceApi.voices()]);
+    const [s, m, v, k] = await Promise.allSettled([
+      settingsApi.get(),
+      modelsApi.list(),
+      voiceApi.voices(),
+      knowledgeBaseApi.status(),
+    ]);
 
     if (s.status === "fulfilled") {
       setSettings(s.value);
@@ -83,6 +89,7 @@ export default function SettingsPage() {
     }
     if (m.status === "fulfilled") setModels(m.value.models || []);
     if (v.status === "fulfilled") setVoices(v.value.voices || []);
+    if (k.status === "fulfilled") setKb(k.value);
     setLoading(false);
   }, []);
 
@@ -311,6 +318,21 @@ export default function SettingsPage() {
                   title="Knowledge base (RAG)"
                   description="Chunk size and overlap apply to documents uploaded after saving."
                 >
+                  {kb && (
+                    <div className="rounded-lg bg-ink-900 p-3 text-xs">
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-zinc-300">
+                        <span>
+                          Embedding model: <span className="font-mono">{kb.embedding_model}</span>
+                        </span>
+                        <span>Indexed chunks: {kb.indexed_chunks}</span>
+                      </div>
+                      {kb.message ? (
+                        <p className="mt-1.5 text-amber-400">{kb.message}</p>
+                      ) : (
+                        <p className="mt-1.5 text-emerald-400">Knowledge base search is ready.</p>
+                      )}
+                    </div>
+                  )}
                   <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                     <Field label="Chunk size">
                       <input

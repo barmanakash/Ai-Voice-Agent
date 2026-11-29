@@ -117,6 +117,19 @@ class OllamaService:
             raise self._translate(exc, model) from exc
         return resp.message.content or ""
 
+    async def embed(self, texts: list[str], model: str) -> list[list[float]]:
+        """Embed texts with a local Ollama embedding model. Raises a helpful error if the model is missing."""
+        if not texts:
+            return []
+        try:
+            resp = await self._client.embed(model=model, input=texts)
+        except Exception as exc:
+            raise self._translate(exc, model) from exc
+        vectors = [list(v) for v in resp.embeddings]
+        if len(vectors) != len(texts):
+            raise AppError("Ollama returned an unexpected number of embeddings", status_code=502)
+        return vectors
+
     async def chat_stream(self, messages: list[dict[str, str]], model: str, num_ctx: int) -> AsyncIterator[str]:
         """Yield response text chunks as Ollama generates them (used for streaming in Phase 4)."""
         await self.ensure_model(model)

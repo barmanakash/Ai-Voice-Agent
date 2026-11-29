@@ -35,9 +35,15 @@ class Config(BaseSettings):
     ollama_context_window: int = 4096
     history_limit: int = 20
 
+    # Embeddings + vector database (changing the embedding model requires re-uploading documents)
+    ollama_embedding_model: str = "nomic-embed-text"
+    embedding_batch_size: int = 16
+    chroma_dir: Path = BASE_DIR / "chroma_db"
+
     mongodb_uri: str = "mongodb://localhost:27017"
     mongodb_db: str = "aria_chatbot"
     mongodb_timeout_ms: int = 10000
+    mongodb_use_certifi: bool = False  # use the certifi CA bundle for TLS (fixes some Windows certificate errors)
 
     system_prompt: str = DEFAULT_SYSTEM_PROMPT
 

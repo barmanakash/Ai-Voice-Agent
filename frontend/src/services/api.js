@@ -44,6 +44,7 @@ export const documentsApi = {
   get: (id) => http.get(`/documents/${id}`).then((r) => r.data),
   status: (id) => http.get(`/documents/${id}/status`).then((r) => r.data),
   remove: (id) => http.delete(`/documents/${id}`).then((r) => r.data),
+  reindex: (id) => http.post(`/documents/${id}/reindex`).then((r) => r.data),
   upload: (file, onProgress) => {
     const form = new FormData();
     form.append("file", file);
@@ -62,6 +63,11 @@ export const documentsApi = {
 export const modelsApi = {
   list: () => http.get("/models").then((r) => r.data),
   status: () => http.get("/models/status", { timeout: 8000 }).then((r) => r.data),
+};
+
+/* ----------------------------- Knowledge base ----------------------------- */
+export const knowledgeBaseApi = {
+  status: () => http.get("/knowledge-base/status", { timeout: 8000 }).then((r) => r.data),
 };
 
 /* -------------------------------- Settings -------------------------------- */

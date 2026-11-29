@@ -88,6 +88,18 @@ async def get_document_status(document_id: str, documents: DocumentService = Dep
     return await documents.get(document_id)
 
 
+@router.post("/{document_id}/reindex", response_model=DocumentOut, status_code=status.HTTP_202_ACCEPTED)
+async def reindex_document(
+    document_id: str,
+    background: BackgroundTasks,
+    pipeline: DocumentPipeline = Depends(get_pipeline),
+):
+    """Process a document again from its stored file (e.g. retry after a failure, such as a missing embedding model)."""
+    document = await pipeline.prepare_reindex(document_id)
+    background.add_task(pipeline.process, document_id)
+    return document
+
+
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_document(document_id: str, pipeline: DocumentPipeline = Depends(get_pipeline)):
     """Delete the document, its stored file and (from Phase 6) its embeddings."""

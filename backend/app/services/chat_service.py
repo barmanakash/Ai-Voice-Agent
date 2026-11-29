@@ -1,8 +1,8 @@
-"""Orchestrates one persisted chat turn: prepare (validate + save user message), then stream."""
+"""Orchestrates one persisted chat turn: prepare (validate, retrieve, save user message), then stream."""
 
 import logging
 from collections.abc import AsyncIterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import anyio
@@ -11,6 +11,8 @@ from app.core.errors import AppError, describe_exception
 from app.schemas.chat import ChatStreamRequest
 from app.schemas.settings import RuntimeSettings
 from app.services.ollama_service import OllamaService, build_chat_messages
+from app.services.rag_prompt import build_system_prompt, public_source
+from app.services.retrieval_service import RetrievalResult, RetrievalService
 
 logger = logging.getLogger(__name__)
 
@@ -33,18 +35,32 @@ class TurnContext:
     model: str
     num_ctx: int
     history_limit: int
+    system_prompt: str
+    sources: list[dict[str, Any]] = field(default_factory=list)  # retrieved passages (with full text)
 
 
 class ChatService:
-    def __init__(self, conversations, ollama: OllamaService, system_prompt: str):
+    def __init__(
+        self,
+        conversations,
+        ollama: OllamaService,
+        system_prompt: str,
+        retrieval: RetrievalService | None = None,
+    ):
         self.conversations = conversations
         self.ollama = ollama
         self.system_prompt = system_prompt
+        self.retrieval = retrieval
+
+    async def _retrieve(self, req: ChatStreamRequest, query: str, settings: RuntimeSettings) -> RetrievalResult:
+        if not req.use_knowledge_base or self.retrieval is None:
+            return RetrievalResult(sources=[], searched=False)
+        return await self.retrieval.retrieve(query, settings.rag, settings.context_window)
 
     async def prepare(self, req: ChatStreamRequest, settings: RuntimeSettings) -> TurnContext:
         """
         Everything that can fail with a proper HTTP status happens here, before streaming starts.
-        Model availability is checked first so a failed request leaves nothing behind.
+        Model checks and knowledge-base search come first so a failed request leaves nothing behind.
         """
         model = req.model or settings.model
         await self.ollama.ensure_model(model)
@@ -59,17 +75,23 @@ class ChatService:
             if last_user is None:
                 raise AppError("This conversation has no message to regenerate a response for.", status_code=400)
 
-            # Drop the old answer(s); keep the user message that prompted them.
-            await self.conversations.delete_messages([m["id"] for m in messages[last_user + 1 :]])
             user_message = messages[last_user]
             history = messages[:last_user]
+            retrieval = await self._retrieve(req, user_message["content"], settings)
+
+            # Only now drop the old answer(s), so a failed search never loses the previous response.
+            await self.conversations.delete_messages([m["id"] for m in messages[last_user + 1 :]])
         else:
             if req.conversation_id:
                 conversation = await self.conversations.get_conversation(req.conversation_id)
                 history = await self.conversations.list_messages(conversation["id"])
             else:
-                conversation = await self.conversations.create_conversation(make_title(req.message), model)
+                conversation = None
                 history = []
+            retrieval = await self._retrieve(req, req.message, settings)
+
+            if conversation is None:
+                conversation = await self.conversations.create_conversation(make_title(req.message), model)
             user_message = await self.conversations.add_message(conversation["id"], "user", req.message)
 
         return TurnContext(
@@ -79,10 +101,12 @@ class ChatService:
             model=model,
             num_ctx=settings.context_window,
             history_limit=settings.history_limit,
+            system_prompt=build_system_prompt(self.system_prompt, retrieval.sources, retrieval.searched),
+            sources=retrieval.sources,
         )
 
     async def stream(self, ctx: TurnContext) -> AsyncIterator[dict[str, Any]]:
-        """Yield events: meta, token*, then done or error. The answer is saved even if the client stops early."""
+        """Yield events: meta, sources?, token*, then done or error. The answer is saved even if the client stops."""
         yield {
             "type": "meta",
             "conversation_id": ctx.conversation["id"],
@@ -90,13 +114,17 @@ class ChatService:
             "title": ctx.conversation["title"],
         }
 
+        public_sources = [public_source(s) for s in ctx.sources]
+        if public_sources:
+            yield {"type": "sources", "sources": public_sources}
+
         parts: list[str] = []
         error: str | None = None
         saved: dict[str, Any] | None = None
 
         try:
             messages = build_chat_messages(
-                self.system_prompt,
+                ctx.system_prompt,
                 [{"role": m["role"], "content": m["content"]} for m in ctx.history],
                 ctx.user_message["content"],
                 ctx.history_limit,
@@ -113,7 +141,11 @@ class ChatService:
                 with anyio.CancelScope(shield=True):
                     try:
                         saved = await self.conversations.add_message(
-                            ctx.conversation["id"], "assistant", content, sources=[], model_name=ctx.model
+                            ctx.conversation["id"],
+                            "assistant",
+                            content,
+                            sources=public_sources,
+                            model_name=ctx.model,
                         )
                     except Exception:
                         logger.exception("Failed to save the assistant message")
@@ -124,4 +156,4 @@ class ChatService:
         elif saved is None:
             yield {"type": "error", "detail": "The model returned an empty response. Please try again."}
         else:
-            yield {"type": "done", "message_id": saved["id"], "used_knowledge_base": False}
+            yield {"type": "done", "message_id": saved["id"], "used_knowledge_base": bool(public_sources)}

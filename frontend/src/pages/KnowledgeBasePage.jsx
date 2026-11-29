@@ -138,6 +138,16 @@ export default function KnowledgeBasePage() {
     }
   };
 
+  const retry = async (id) => {
+    setActionError("");
+    try {
+      const updated = await documentsApi.reindex(id);
+      setDocs((d) => d.map((x) => (x.id === id ? updated : x)));
+    } catch (err) {
+      setActionError(getErrorMessage(err, "Could not retry this document"));
+    }
+  };
+
   const ready = docs.filter((d) => d.processing_status === "completed").length;
 
   return (
@@ -323,8 +333,13 @@ export default function KnowledgeBasePage() {
                       />
                     </div>
                   )}
-                  {d.processing_status === "failed" && d.error && (
-                    <p className="mt-2 text-xs text-red-400">{d.error}</p>
+                  {d.processing_status === "failed" && (
+                    <div className="mt-2 flex items-start justify-between gap-3">
+                      <p className="text-xs text-red-400">{d.error || "Processing failed."}</p>
+                      <button className="btn-outline flex-none !px-2 !py-1 text-xs" onClick={() => retry(d.id)}>
+                        <RefreshCw size={12} /> Retry
+                      </button>
+                    </div>
                   )}
                   {confirmId === d.id && (
                     <p className="mt-2 text-xs text-zinc-500">

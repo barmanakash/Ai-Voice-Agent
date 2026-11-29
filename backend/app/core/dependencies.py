@@ -9,6 +9,7 @@ from app.services.document_service import DocumentService
 from app.services.file_storage import FileStorage
 from app.services.ollama_service import OllamaService
 from app.services.settings_service import SettingsService
+from app.services.vector_store import VectorStore
 
 
 def get_ollama(request: Request) -> OllamaService:
@@ -41,6 +42,10 @@ def get_file_storage(request: Request) -> FileStorage:
 
 def get_pipeline(request: Request) -> DocumentPipeline:
     return request.app.state.pipeline
+
+
+def get_vector_store(request: Request) -> VectorStore | None:
+    return request.app.state.vector_store
 
 
 def get_app_config() -> Config:
