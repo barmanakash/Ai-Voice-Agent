@@ -36,11 +36,22 @@ export default {
           "0%": { boxShadow: "0 0 0 0 rgba(239,68,68,0.5)" },
           "100%": { boxShadow: "0 0 0 12px rgba(239,68,68,0)" },
         },
+        bgDrift: {
+          "0%": { transform: "scale(1.12) translate3d(-2%, -1%, 0) rotate(0deg)" },
+          "50%": { transform: "scale(1.22) translate3d(2%, 1.5%, 0) rotate(1.2deg)" },
+          "100%": { transform: "scale(1.12) translate3d(-2%, -1%, 0) rotate(0deg)" },
+        },
+        bgGlow: {
+          "0%, 100%": { opacity: "0.55", filter: "hue-rotate(0deg) saturate(1.1)" },
+          "50%": { opacity: "0.85", filter: "hue-rotate(25deg) saturate(1.35)" },
+        },
       },
       animation: {
         bounceDot: "bounceDot 1.2s infinite ease-in-out",
         fadeUp: "fadeUp 0.25s ease-out",
         pulseRing: "pulseRing 1.4s infinite",
+        bgDrift: "bgDrift 28s ease-in-out infinite",
+        bgGlow: "bgGlow 9s ease-in-out infinite",
       },
     },
   },

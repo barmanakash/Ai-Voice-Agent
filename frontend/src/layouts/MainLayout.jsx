@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import Sidebar from "../components/Sidebar.jsx";
+import AnimatedBackground from "../components/AnimatedBackground.jsx";
 import { useApp } from "../context/AppContext.jsx";
 
 export default function MainLayout() {
@@ -20,9 +21,12 @@ export default function MainLayout() {
   }, [sidebarOpen, setSidebarOpen]);
 
   return (
-    <div className="flex h-full bg-ink-950">
+    <div className="relative flex h-full overflow-hidden bg-ink-950">
+      {/* Animated background */}
+      <AnimatedBackground />
+
       {/* Desktop sidebar */}
-      <aside className="hidden w-72 flex-none border-r border-ink-700 md:block">
+      <aside className="relative z-10 hidden w-72 flex-none border-r border-white/10 md:block">
         <Sidebar />
       </aside>
 
@@ -54,8 +58,8 @@ export default function MainLayout() {
       </div>
 
       {/* Main content */}
-      <main className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-2 border-b border-ink-700 px-3 py-2.5 md:hidden">
+      <main className="relative z-10 flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center gap-2 border-b border-white/10 bg-ink-950/40 px-3 py-2.5 backdrop-blur-md md:hidden">
           <button onClick={() => setSidebarOpen(true)} className="btn-ghost !p-2" aria-label="Open sidebar">
             <Menu size={20} />
           </button>

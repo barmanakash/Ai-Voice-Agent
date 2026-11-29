@@ -30,6 +30,44 @@ body {
   border-radius: 8px;
 }
 
+/* ------------------------- Animated background ------------------------- */
+.bg-rings {
+  position: absolute;
+  left: 56%;
+  top: 70%;
+  width: 0;
+  height: 0;
+}
+.bg-ring {
+  position: absolute;
+  width: calc(var(--s) * 1vmin);
+  height: calc(var(--s) * 1vmin);
+  margin-left: calc(var(--s) * -0.5vmin);
+  margin-top: calc(var(--s) * -0.5vmin);
+  border-radius: 9999px;
+  /* faint full ring + a bright arc that travels around it */
+  background:
+    conic-gradient(from 0deg, rgba(210, 90, 255, 0) 0deg, rgba(210, 90, 255, 0) 190deg, rgba(225, 110, 255, 0.95) 335deg, rgba(255, 255, 255, 0.95) 360deg),
+    conic-gradient(rgba(190, 80, 255, 0.28), rgba(190, 80, 255, 0.28));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+  filter: drop-shadow(0 0 8px rgba(200, 90, 255, 0.75));
+  animation: bgSpin var(--d) linear infinite;
+  animation-direction: var(--dir);
+  will-change: transform;
+}
+@keyframes bgSpin {
+  from { transform: perspective(900px) rotateX(70deg) rotateZ(0deg); }
+  to { transform: perspective(900px) rotateX(70deg) rotateZ(360deg); }
+}
+
+/* Respect users who prefer reduced motion: freeze the background animation */
+@media (prefers-reduced-motion: reduce) {
+  .bg-ring {
+    animation: none !important;
+  }
+}
+
 @layer components {
   .btn {
     @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium
@@ -50,7 +88,7 @@ body {
       placeholder:text-zinc-500 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent/50;
   }
   .card {
-    @apply rounded-xl border border-ink-700 bg-ink-850;
+    @apply rounded-xl border border-white/10 bg-ink-850/70 backdrop-blur-md;
   }
 }
 

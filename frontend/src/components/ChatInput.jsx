@@ -87,7 +87,7 @@ export default function ChatInput({
         </div>
       )}
 
-      <div className="rounded-2xl border border-ink-600 bg-ink-850 p-2 shadow-lg shadow-black/20 focus-within:border-accent/60">
+      <div className="rounded-2xl border border-white/15 bg-ink-850/75 p-2 shadow-lg shadow-black/30 backdrop-blur-xl focus-within:border-accent/60">
         <textarea
           ref={textareaRef}
           value={value}
