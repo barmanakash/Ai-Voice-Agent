@@ -52,7 +52,20 @@ class Config(BaseSettings):
     max_concurrent_processing: int = 2
     uploads_dir: Path = BASE_DIR / "uploads"
 
+    # Speech-to-text (faster-whisper). The model is downloaded once on first use, then works offline.
+    whisper_model_dir: Path = BASE_DIR / "models" / "whisper"
+    whisper_device: str = "cpu"  # "cpu", "cuda" or "auto"
+    whisper_compute_type: str = "int8"  # int8 is fast on CPU; use float16 on a GPU
+    whisper_preload: bool = True  # load the model in the background at startup
+    audio_dir: Path = BASE_DIR / "audio"
+    max_audio_mb: int = 25
+    max_audio_seconds: int = 300
+
     data_dir: Path = BASE_DIR / "data"
+
+    @property
+    def max_audio_bytes(self) -> int:
+        return self.max_audio_mb * 1024 * 1024
 
     @property
     def max_upload_bytes(self) -> int:

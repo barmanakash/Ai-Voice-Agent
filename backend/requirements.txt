@@ -17,5 +17,8 @@ python-docx>=1.1.2
 # Vector database for the knowledge base (RAG)
 chromadb>=0.5.23
 
+# Speech-to-text (local Whisper). It bundles its own audio decoder, so ffmpeg is not required.
+faster-whisper>=1.1.0
+
 # Testing
 pytest>=8.3.0

@@ -10,7 +10,7 @@ from app.core.config import get_config
 from app.core.errors import register_exception_handlers
 from app.core.logging import setup_logging
 from app.database.mongo import MongoManager
-from app.routes import chat, conversations, documents, health, knowledge_base, models, settings
+from app.routes import chat, conversations, documents, health, knowledge_base, models, settings, voice
 from app.schemas.settings import RuntimeSettings
 from app.services.chat_service import ChatService
 from app.services.conversation_service import ConversationService
@@ -21,6 +21,7 @@ from app.services.knowledge_indexer import KnowledgeIndexer
 from app.services.ollama_service import OllamaService
 from app.services.retrieval_service import RetrievalService
 from app.services.settings_service import SettingsService
+from app.services.speech_to_text import SpeechToTextService
 from app.services.vector_store import VectorStore
 
 config = get_config()
@@ -36,6 +37,20 @@ async def lifespan(app: FastAPI):
                                history_limit=config.history_limit)
     app.state.settings_service = SettingsService(config.runtime_settings_path, defaults)
     app.state.ollama = OllamaService(config.ollama_base_url, config.ollama_timeout)
+
+    # Speech-to-text: the Whisper model loads in the background so startup is not delayed
+    # (the first run downloads it; progress is visible via GET /api/voice/status).
+    app.state.stt = SpeechToTextService(
+        config.whisper_model_dir,
+        device=config.whisper_device,
+        compute_type=config.whisper_compute_type,
+        max_duration_seconds=config.max_audio_seconds,
+    )
+    app.state.stt_task = None
+    if config.whisper_preload:
+        stt_model = app.state.settings_service.get().stt_model
+        app.state.stt.set_pending(stt_model)
+        app.state.stt_task = asyncio.create_task(app.state.stt.preload(stt_model))
 
     # MongoDB: the app still starts if it is down; requests then return a clear 503 message.
     app.state.mongo = MongoManager(
@@ -107,6 +122,11 @@ async def lifespan(app: FastAPI):
         task.cancel()
         with suppress(asyncio.CancelledError):
             await task
+    stt_task = app.state.stt_task
+    if stt_task and not stt_task.done():
+        stt_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await stt_task
     await app.state.ollama.close()
     await app.state.mongo.close()
 
@@ -134,5 +154,5 @@ async def log_requests(request: Request, call_next):
 
 
 for router in (health.router, models.router, settings.router, conversations.router, chat.router,
-               documents.router, knowledge_base.router):
+               documents.router, knowledge_base.router, voice.router):
     app.include_router(router, prefix="/api")

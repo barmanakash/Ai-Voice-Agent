@@ -9,6 +9,7 @@ from app.services.document_service import DocumentService
 from app.services.file_storage import FileStorage
 from app.services.ollama_service import OllamaService
 from app.services.settings_service import SettingsService
+from app.services.speech_to_text import SpeechToTextService
 from app.services.vector_store import VectorStore
 
 
@@ -46,6 +47,11 @@ def get_pipeline(request: Request) -> DocumentPipeline:
 
 def get_vector_store(request: Request) -> VectorStore | None:
     return request.app.state.vector_store
+
+
+def get_stt(request: Request) -> SpeechToTextService | None:
+    # None when speech-to-text is not set up (the rest of the API keeps working)
+    return getattr(request.app.state, "stt", None)
 
 
 def get_app_config() -> Config:

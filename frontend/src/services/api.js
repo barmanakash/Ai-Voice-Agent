@@ -79,6 +79,7 @@ export const settingsApi = {
 /* ---------------------------------- Voice --------------------------------- */
 export const voiceApi = {
   voices: () => http.get("/voice/voices").then((r) => r.data),
+  status: () => http.get("/voice/status", { timeout: 8000 }).then((r) => r.data),
   transcribe: (blob) => {
     const form = new FormData();
     const ext = blob.type.includes("ogg") ? "ogg" : blob.type.includes("mp4") ? "m4a" : "webm";

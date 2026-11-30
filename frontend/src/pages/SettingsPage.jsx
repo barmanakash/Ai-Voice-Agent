@@ -73,15 +73,17 @@ export default function SettingsPage() {
   const [saveMsg, setSaveMsg] = useState(null); // {type, text}
   const [testing, setTesting] = useState(false);
   const [kb, setKb] = useState(null);
+  const [stt, setStt] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
     setLoadError("");
-    const [s, m, v, k] = await Promise.allSettled([
+    const [s, m, v, k, st] = await Promise.allSettled([
       settingsApi.get(),
       modelsApi.list(),
       voiceApi.voices(),
       knowledgeBaseApi.status(),
+      voiceApi.status(),
     ]);
 
     if (s.status === "fulfilled") {
@@ -93,12 +95,27 @@ export default function SettingsPage() {
     if (m.status === "fulfilled") setModels(m.value.models || []);
     if (v.status === "fulfilled") setVoices(v.value.voices || []);
     if (k.status === "fulfilled") setKb(k.value);
+    if (st.status === "fulfilled") setStt(st.value.stt);
     setLoading(false);
   }, []);
 
   useEffect(() => {
     load();
   }, [load]);
+
+  // While a Whisper model is downloading/loading, keep the status line fresh
+  useEffect(() => {
+    if (stt?.state !== "loading") return undefined;
+    const timer = setInterval(async () => {
+      try {
+        const res = await voiceApi.status();
+        setStt(res.stt);
+      } catch {
+        /* keep the last known status */
+      }
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [stt?.state]);
 
   const set = (path, value) =>
     setSettings((prev) => {
@@ -121,6 +138,7 @@ export default function SettingsPage() {
       setInitial(updated);
       setSaveMsg({ type: "success", text: "Settings saved." });
       refreshModelStatus();
+      voiceApi.status().then((res) => setStt(res.stt)).catch(() => {});
     } catch (err) {
       setSaveMsg({ type: "error", text: getErrorMessage(err, "Could not save settings") });
     } finally {
@@ -275,6 +293,25 @@ export default function SettingsPage() {
 
                 {/* STT */}
                 <Section title="Speech-to-text" description="Local faster-whisper transcription.">
+                  {stt && (
+                    <div className="rounded-lg bg-ink-900 p-3 text-xs">
+                      {stt.state === "ready" && (
+                        <p className="text-emerald-400">
+                          Model "{stt.model}" is loaded and ready ({stt.device}, {stt.compute_type}).
+                        </p>
+                      )}
+                      {stt.state === "loading" && (
+                        <p className="flex items-center gap-2 text-amber-400">
+                          <Loader2 size={13} className="animate-spin" />
+                          Preparing "{stt.model}"... the first run downloads the model, which needs internet once.
+                        </p>
+                      )}
+                      {stt.state === "error" && <p className="text-red-400">{stt.message}</p>}
+                      {stt.state === "idle" && (
+                        <p className="text-zinc-400">Model "{stt.model}" will load the first time you use the microphone.</p>
+                      )}
+                    </div>
+                  )}
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Field label="Whisper model" hint="Larger models are more accurate but slower and need more RAM.">
                       <select
